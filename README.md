@@ -66,7 +66,6 @@ one until it does.**
 | Candidate pool for the eval set | **Frozen** — 80 threads, every category/queue bucket ≥ 12, zero shortfalls ([selection log](data/eval/selection_log.md)) |
 | Gold labels | Not yet produced — two calibration attempts were made and discarded for reliability, and are archived in-repo with the reasoning ([selection log](data/eval/selection_log.md)) |
 | Measured baseline-vs-pipeline results | **Not produced** — runs the moment labels freeze |
-| Terminal recording (R19) | Cut, per the plan's agreed cut ladder (first item cut; the eval core is never cut) |
 
 The eval harness is complete *before* any results exist, which is deliberate:
 the agreement protocol, tolerances, and metric set are frozen in code so they
@@ -74,36 +73,18 @@ cannot be tuned after seeing a number.
 
 ## Architecture
 
-```
-Kaggle twcs CSV
-      |
-      v
-  ingest  ->  SQLite store (threads, reconstruction flags)
-                  |
-                  +--> triage run ----> LangGraph pipeline ----> JSON result
-                  |                     categorize -> route
-                  |                     -> draft -> escalate
-                  |
-                  +--> triage-mcp ----> same tool functions over MCP
-                  |
-                  +--> triage pool --> frozen candidate pool
-                            |               |
-                            |         triage label (3 isolated passes)
-                            |               |
-                            |         gold_labels.csv
-                            |               |
-                            +--------> triage eval
-                                      pipeline arm vs single-prompt baseline
-                                      at equal information
+```mermaid
+flowchart TD
+  A[Support threads] --> B[SQLite store]
+  B --> C[Categorize]
+  C --> D[Route]
+  D --> E[Assess escalation]
+  E --> F[Draft for human review]
+  B --> G[Evaluation fixtures]
+  G --> H[Compare graph and baseline]
 ```
 
-The pipeline and the baseline assemble their prompts from the same fragments
-module, so "4-step pipeline vs single prompt" is a comparison at equal
-information by construction rather than by assertion.
-
-The eval-set construction path is deliberately **separate** from the runtime
-pipeline and runs on a different model profile. Conflating them is the specific
-error that would invalidate the measurement.
+The [graph](src/triage/pipeline/graph.py) assesses escalation before drafting. Both outcomes produce a reviewable draft. The [MCP server](src/triage/mcp_server.py) exposes the same underlying tools. The [evaluation runner](src/triage/evals/runner.py) compares both approaches using shared prompt fragments. Label collection is separate from execution.
 
 ## Quickstart
 
