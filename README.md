@@ -119,16 +119,19 @@ error that would invalidate the measurement.
 
 ## Quickstart
 
-Requires Python 3.12+ and an Anthropic API key.
+Python 3.12 is tested. From the repository root in a fresh virtual environment,
+run the offline checks with the bundled fixtures. No account or key is needed.
 
 ```bash
-python -m venv .venv
-.venv/Scripts/activate          # POSIX: source .venv/bin/activate
-pip install -e ".[dev]"
-export ANTHROPIC_API_KEY=sk-...  # Windows: set ANTHROPIC_API_KEY=sk-...
-
-pytest                           # full suite, no network — every LLM call is mocked
+python -m pip install -e ".[dev]"
+python -m pytest -q
+python tests/ci_smoke.py
+triage ingest --sample --db sample.db
+triage eval --dry-run --labels tests/fixtures/smoke_labels.csv --db sample.db --out preview
 ```
+
+The smoke test uses scripted model responses. The dry run estimates cost without making requests.
+For live inference only, set `ANTHROPIC_API_KEY` in your environment. Calls may incur charges.
 
 Get the data (see *Data and licensing* below for why it is not committed):
 
