@@ -1,8 +1,8 @@
 # Customer Feedback Triage Agent
 
-A four-step LangGraph triage pipeline over real customer-support threads, exposed
-through an MCP server and measured against a hand-labeled eval set with a
-single-prompt baseline.
+A four-step LangGraph pipeline for customer support conversations, exposed through MCP.
+The evaluation harness supports comparison with a single-prompt baseline. Gold labels
+and measured comparison results are pending. [Run the offline demo](#quickstart).
 
 ## Why this repo exists
 

@@ -7,7 +7,7 @@ tests read the installed SDK's own signature and model — no network, no key.
 
 import inspect
 
-import anthropic
+from anthropic.resources.messages import Messages
 from anthropic.types.parsed_message import ParsedMessage, ParsedTextBlock
 
 from triage.tools.llm import DEFAULT_MAX_TOKENS, call_with_schema
@@ -48,8 +48,8 @@ class RecordingClient:
 
 
 def real_parse_parameters() -> set[str]:
-    client = anthropic.Anthropic(api_key="not-a-real-key")
-    return set(inspect.signature(client.messages.parse).parameters)
+    # Inspect the class directly so this offline test never initializes proxy transports.
+    return set(inspect.signature(Messages.parse).parameters) - {"self"}
 
 
 class TestCallContract:
