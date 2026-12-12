@@ -4,21 +4,9 @@ A four-step LangGraph pipeline for customer support conversations, exposed throu
 The evaluation harness supports comparison with a single-prompt baseline. Gold labels
 and measured comparison results are pending. [Run the offline demo](#quickstart).
 
-## Why this repo exists
+## What the pipeline does
 
-My production agentic work is LangGraph orchestration with real operational
-metrics, and none of it is inspectable — it is client and employer code. A
-resume claim nobody can check reads the same as one that is untrue. This project
-is the inspectable counterpart: the same orchestration claim, on public data,
-plus the two things that production work does not demonstrate at all —
-protocol-level tool exposure (MCP) and formal quantified evaluation of an LLM
-system.
-
-The triage domain is a real problem in its own right. Raw multi-brand support
-traffic is messy: fragmented threads, vague complaints, mixed intents. Deciding
-*what is this about*, *who should own it*, and *does a human need to see it now*
-is exactly the work a single prompt handles poorly and a measured multi-step
-system can be shown to handle better — if you actually measure it.
+A customer thread can contain a complaint, a request for help and a follow-up from a different support team. This project separates four decisions so each one can be inspected and tested. It classifies the issue, selects a queue, evaluates escalation and drafts a reply. Drafts are never sent.
 
 ## What this demonstrates
 
@@ -283,8 +271,7 @@ Stated now rather than after the numbers land:
 
 - **Escalation labels have no ground-truth proxy.** The dataset carries no
   escalation signal, so every escalation label is a human judgment call.
-- **A single annotator produced all gold labels** and the judge-validation
-  subsample. There is no inter-annotator agreement figure, and there cannot be.
+- **The planned labeling protocol uses one annotator.** Final gold labels are pending, so inter-annotator agreement is unavailable.
 - **The judge shares a provider with the models it grades.** A cross-provider
   judge would force a second API key on anyone reproducing this.
 - **Rare-class strata are shaped by an imperfect classifier.** Candidates for a
@@ -296,14 +283,7 @@ Stated now rather than after the numbers land:
 
 ## Reproduction
 
-1. Clone, create the venv, `pip install -e ".[dev]"`.
-2. Set `ANTHROPIC_API_KEY`.
-3. `triage ingest` (needs a Kaggle token at `~/.kaggle/kaggle.json`).
-4. Rebuild the eval set from the shipped IDs and labels.
-5. `triage eval --dry-run` to see planned calls and cost, then run it.
-
-`pytest` requires none of the above — the suite is fully mocked and makes no
-network calls.
+The [quickstart](#quickstart) reproduces the offline fixture run. The frozen candidate IDs and discarded calibration attempts are supplied for audit. A scored comparison requires a completed gold set, so the repository cannot yet reproduce benchmark scores. The [selection log](data/eval/selection_log.md) documents the remaining work.
 
 ## License
 
